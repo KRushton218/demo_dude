@@ -1,0 +1,17 @@
+/node_modules
+/dist
+/build
+/release
+/out
+/public
+/src
+/test
+/tmp
+/vendor
+/www
+/wwwroot
+/wwwroot
+
+.env
+.env.public
+.env.*
