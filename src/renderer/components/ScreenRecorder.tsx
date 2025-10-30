@@ -308,11 +308,24 @@ export function ScreenRecorder({ isOpen, onClose }: ScreenRecorderProps) {
 
     console.log('[Canvas] Videos playing, starting render loop');
 
-    // Calculate PiP dimensions (25% of screen size, bottom-right corner)
+    // Calculate PiP dimensions maintaining webcam aspect ratio
+    // Get webcam video dimensions
+    const webcamTrack = webcamStream.getVideoTracks()[0];
+    const webcamSettings = webcamTrack.getSettings();
+    const webcamAspectRatio = (webcamSettings.width || 640) / (webcamSettings.height || 480);
+    
+    // Target 25% of screen width, then calculate height to maintain aspect ratio
     const pipWidth = canvas.width * 0.25;
-    const pipHeight = canvas.height * 0.25;
+    const pipHeight = pipWidth / webcamAspectRatio;
     const pipX = canvas.width - pipWidth - 20;
     const pipY = canvas.height - pipHeight - 20;
+    
+    console.log('[Canvas] PiP dimensions:', {
+      width: pipWidth,
+      height: pipHeight,
+      aspectRatio: webcamAspectRatio,
+      position: { x: pipX, y: pipY }
+    });
 
     // Use a flag to control the drawing loop instead of relying on React state
     let isDrawing = true;

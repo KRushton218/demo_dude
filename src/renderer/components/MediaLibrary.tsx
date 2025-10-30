@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { useProject } from '../store/ProjectContext';
+import { createAIService } from '../services/aiService';
+import { TranscriptViewer } from './TranscriptViewer';
 
 export function MediaLibrary() {
   const { state, dispatch } = useProject();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState<string>('');
+  const [generatingTitleFor, setGeneratingTitleFor] = useState<string | null>(null);
+  const [transcriptViewerOpen, setTranscriptViewerOpen] = useState(false);
+  const [selectedItemForTranscript, setSelectedItemForTranscript] = useState<any>(null);
 
   const handleMediaClick = (mediaItemId: string, targetTrackId?: string) => {
     // Don't add to timeline if we're editing
@@ -73,11 +78,167 @@ export function MediaLibrary() {
     }
   };
 
+  const handleGenerateTitle = async (e: React.MouseEvent, item: any) => {
+    e.stopPropagation();
+    
+    if (generatingTitleFor) return; // Already generating
+    
+    try {
+      setGeneratingTitleFor(item.id);
+      console.log('[AI] Generating title for:', item.name);
+
+      // Load metadata if it's a recording
+      let metadata: any = null;
+      if (item.type === 'recording' && item.metadataPath) {
+        try {
+          const result = await window.electronAPI.fs.readFile(item.metadataPath);
+          if (result.success && result.content) {
+            metadata = JSON.parse(result.content);
+          }
+        } catch (err) {
+          console.warn('[AI] Could not load metadata:', err);
+        }
+      }
+
+      // Check if we have a transcript, if not, offer to transcribe
+      let transcript = metadata?.transcript?.text;
+      
+      if (!transcript && item.type === 'recording') {
+        // Transcribe the video first
+        console.log('[AI] No transcript found, transcribing...');
+        const transcriptResult = await window.electronAPI.transcription.transcribe(
+          item.id,
+          item.filePath,
+          item.metadataPath
+        );
+        
+        if (transcriptResult.success && transcriptResult.transcript) {
+          transcript = transcriptResult.transcript.text;
+          console.log('[AI] Transcription complete:', transcript.substring(0, 100) + '...');
+        } else {
+          console.warn('[AI] Transcription failed:', transcriptResult.error);
+        }
+      }
+
+      // Create AI service (try Anthropic first, fallback to OpenAI)
+      console.log('[AI] Checking for available API keys...');
+      let aiService = await createAIService('anthropic');
+      if (!aiService) {
+        console.log('[AI] Anthropic not available, trying OpenAI...');
+        aiService = await createAIService('openai');
+      }
+      
+      if (!aiService) {
+        console.log('[AI] ✗ No API keys found');
+        alert('Please add an API key (Anthropic or OpenAI) in Settings to use AI features.');
+        return;
+      }
+      
+      console.log('[AI] ✓ AI service ready');
+
+      // Generate title
+      const generatedTitle = await aiService.generateSmartTitle({
+        duration: item.duration,
+        recordingType: item.type,
+        transcript,
+        keystrokes: metadata?.keystrokes,
+        clicks: metadata?.clicks,
+        currentName: getDisplayName(item)
+      });
+
+      console.log('[AI] Generated title:', generatedTitle);
+
+      // Update the media item with the new title
+      dispatch({
+        type: 'RENAME_MEDIA_ITEM',
+        payload: {
+          id: item.id,
+          displayName: generatedTitle
+        }
+      });
+
+    } catch (error) {
+      console.error('[AI] Title generation failed:', error);
+      alert(`Failed to generate title: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    } finally {
+      setGeneratingTitleFor(null);
+    }
+  };
+
+  const handleViewTranscript = async (e: React.MouseEvent, item: any) => {
+    e.stopPropagation();
+    
+    // Check if transcript already exists
+    let hasTranscript = false;
+    if (item.metadataPath) {
+      try {
+        const result = await window.electronAPI.fs.readFile(item.metadataPath);
+        if (result.success && result.content) {
+          const metadata = JSON.parse(result.content);
+          hasTranscript = !!metadata.transcript;
+        }
+      } catch (err) {
+        console.warn('[Transcript] Could not check for existing transcript:', err);
+      }
+    }
+    
+    // If no transcript exists, offer to generate one
+    if (!hasTranscript) {
+      const shouldTranscribe = confirm(
+        `No transcript found for "${item.displayName || item.name}".\n\n` +
+        `Would you like to transcribe it now? This will use OpenAI Whisper API.\n\n` +
+        `Cost: ~$0.006 per minute of audio (${Math.ceil(item.duration / 60)} min ≈ $${(Math.ceil(item.duration / 60) * 0.006).toFixed(3)})`
+      );
+      
+      if (shouldTranscribe) {
+        // Transcribe the video
+        console.log('[Transcript] User requested transcription for:', item.name);
+        setGeneratingTitleFor(item.id); // Reuse loading state
+        
+        try {
+          const transcriptResult = await window.electronAPI.transcription.transcribe(
+            item.id,
+            item.filePath,
+            item.metadataPath
+          );
+          
+          if (transcriptResult.success && transcriptResult.transcript) {
+            console.log('[Transcript] Transcription complete');
+            // Now open the viewer
+            setSelectedItemForTranscript(item);
+            setTranscriptViewerOpen(true);
+          } else {
+            alert(`Transcription failed: ${transcriptResult.error || 'Unknown error'}`);
+          }
+        } catch (error) {
+          console.error('[Transcript] Transcription failed:', error);
+          alert(`Transcription failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        } finally {
+          setGeneratingTitleFor(null);
+        }
+        return;
+      }
+    }
+    
+    // Open viewer (either transcript exists or user declined to transcribe)
+    setSelectedItemForTranscript(item);
+    setTranscriptViewerOpen(true);
+  };
+
   const getDisplayName = (item: any) => {
     return item.displayName || item.name;
   };
 
   return (
+    <>
+      <TranscriptViewer
+        isOpen={transcriptViewerOpen}
+        onClose={() => {
+          setTranscriptViewerOpen(false);
+          setSelectedItemForTranscript(null);
+        }}
+        mediaItem={selectedItemForTranscript}
+      />
     <div className="library-content">
       {state.mediaLibrary.length === 0 ? (
         <div className="library-placeholder">
@@ -123,13 +284,30 @@ export function MediaLibrary() {
                     <div className="media-name" title={item.name}>
                       {getDisplayName(item)}
                     </div>
-                    <button
-                      className="media-edit-btn"
-                      onClick={(e) => handleStartEdit(e, item.id, getDisplayName(item))}
-                      title="Rename"
-                    >
-                      ✏️
-                    </button>
+                    <div className="media-actions">
+                      <button
+                        className="media-transcript-btn"
+                        onClick={(e) => handleViewTranscript(e, item)}
+                        title="View Transcript"
+                      >
+                        📝
+                      </button>
+                      <button
+                        className="media-ai-btn"
+                        onClick={(e) => handleGenerateTitle(e, item)}
+                        title="Generate AI Title"
+                        disabled={generatingTitleFor === item.id}
+                      >
+                        {generatingTitleFor === item.id ? '⏳' : '✨'}
+                      </button>
+                      <button
+                        className="media-edit-btn"
+                        onClick={(e) => handleStartEdit(e, item.id, getDisplayName(item))}
+                        title="Rename"
+                      >
+                        ✏️
+                      </button>
+                    </div>
                   </div>
                 )}
                 <div className="media-meta">
@@ -146,6 +324,7 @@ export function MediaLibrary() {
         </div>
       )}
     </div>
+    </>
   );
 }
 

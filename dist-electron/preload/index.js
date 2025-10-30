@@ -32,6 +32,14 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
   recording: {
     getSources: () => electron.ipcRenderer.invoke("recording:get-sources"),
     saveRecording: (data) => electron.ipcRenderer.invoke("recording:save", data)
+  },
+  // Transcription
+  transcription: {
+    transcribe: (mediaItemId, videoPath, metadataPath) => electron.ipcRenderer.invoke("transcription:transcribe", mediaItemId, videoPath, metadataPath)
+  },
+  // File System
+  fs: {
+    readFile: (filePath) => electron.ipcRenderer.invoke("fs:readFile", filePath)
   }
   // File operations (to be implemented)
   // openProject: (path: string) => ipcRenderer.invoke('open-project', path),

@@ -50,6 +50,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
     saveRecording: (data: any) => ipcRenderer.invoke('recording:save', data),
   },
   
+  // Transcription
+  transcription: {
+    transcribe: (mediaItemId: string, videoPath: string, metadataPath?: string) =>
+      ipcRenderer.invoke('transcription:transcribe', mediaItemId, videoPath, metadataPath),
+  },
+  
+  // File System
+  fs: {
+    readFile: (filePath: string) => ipcRenderer.invoke('fs:readFile', filePath),
+  },
+  
   // File operations (to be implemented)
   // openProject: (path: string) => ipcRenderer.invoke('open-project', path),
   // saveProject: (data: any) => ipcRenderer.invoke('save-project', data),
@@ -90,6 +101,29 @@ declare global {
         saveRecording: (data: any) => Promise<{
           success: boolean;
           mediaItem?: any;
+          error?: string;
+        }>;
+      };
+      transcription: {
+        transcribe: (mediaItemId: string, videoPath: string, metadataPath?: string) => Promise<{
+          success: boolean;
+          transcript?: {
+            text: string;
+            language?: string;
+            duration?: number;
+            segments?: Array<{
+              start: number;
+              end: number;
+              text: string;
+            }>;
+          };
+          error?: string;
+        }>;
+      };
+      fs: {
+        readFile: (filePath: string) => Promise<{
+          success: boolean;
+          content?: string;
           error?: string;
         }>;
       };

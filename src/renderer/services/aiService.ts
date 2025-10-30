@@ -57,14 +57,15 @@ export class AIService {
       const result = await window.electronAPI.apiKey.get(this.provider);
       
       if (!result.success || !result.apiKey) {
-        console.error(`Failed to retrieve ${this.provider} API key`);
+        console.log(`[AI] No ${this.provider} API key found`);
         return false;
       }
 
       this.apiKey = result.apiKey;
+      console.log(`[AI] ✓ Using ${this.provider} (${this.model})`);
       return true;
     } catch (error) {
-      console.error(`Failed to initialize AI service for ${this.provider}:`, error);
+      console.log(`[AI] Failed to initialize ${this.provider}:`, error);
       return false;
     }
   }
@@ -162,18 +163,151 @@ export class AIService {
   }
 
   /**
-   * Example: Generate a video description
-   * This demonstrates how future AI features could work
+   * Analyze keystroke patterns to infer activity type
    */
-  async generateVideoDescription(videoTitle: string, duration: number): Promise<string> {
+  private analyzeKeystrokes(keystrokes: Array<{ time: number; keys: string[] }>): {
+    commonShortcuts: string[];
+    copyPasteCount: number;
+    commandPaletteCount: number;
+    navigationKeyCount: number;
+    activityDensity: 'low' | 'medium' | 'high';
+    inferredActivity: string;
+  } {
+    const shortcuts = keystrokes.map(k => k.keys.join('+'));
+    const shortcutCounts = new Map<string, number>();
+    
+    shortcuts.forEach(shortcut => {
+      shortcutCounts.set(shortcut, (shortcutCounts.get(shortcut) || 0) + 1);
+    });
+
+    // Get most common shortcuts
+    const commonShortcuts = Array.from(shortcutCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([shortcut]) => shortcut);
+
+    // Count specific patterns
+    const copyPasteCount = shortcuts.filter(s => 
+      s.includes('Cmd+C') || s.includes('Cmd+V') || s.includes('Ctrl+C') || s.includes('Ctrl+V')
+    ).length;
+
+    const commandPaletteCount = shortcuts.filter(s =>
+      s.includes('Cmd+K') || s.includes('Cmd+Shift+P') || s.includes('Ctrl+K') || s.includes('Ctrl+Shift+P')
+    ).length;
+
+    const navigationKeyCount = shortcuts.filter(s =>
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].some(key => s.includes(key))
+    ).length;
+
+    // Determine activity density (keystrokes per minute)
+    const duration = keystrokes.length > 0 ? keystrokes[keystrokes.length - 1].time : 1;
+    const keystrokesPerMinute = (keystrokes.length / duration) * 60;
+    const activityDensity: 'low' | 'medium' | 'high' = 
+      keystrokesPerMinute < 10 ? 'low' : keystrokesPerMinute < 30 ? 'medium' : 'high';
+
+    // Infer activity type
+    let inferredActivity = 'General demonstration';
+    if (commandPaletteCount > 3) {
+      inferredActivity = 'Code editing or IDE usage';
+    } else if (copyPasteCount > 5) {
+      inferredActivity = 'Data entry or content editing';
+    } else if (navigationKeyCount > 10) {
+      inferredActivity = 'UI navigation or browsing';
+    }
+
+    return {
+      commonShortcuts,
+      copyPasteCount,
+      commandPaletteCount,
+      navigationKeyCount,
+      activityDensity,
+      inferredActivity
+    };
+  }
+
+  /**
+   * Generate a smart title for a video using transcript and keystroke analysis
+   */
+  async generateSmartTitle(data: {
+    duration: number;
+    recordingType: 'recording' | 'imported';
+    transcript?: string;
+    keystrokes?: Array<{ time: number; keys: string[] }>;
+    clicks?: Array<{ time: number; x: number; y: number; button: string }>;
+    currentName?: string;
+  }): Promise<string> {
+    const durationStr = `${Math.floor(data.duration / 60)}m${Math.floor(data.duration % 60)}s`;
+    
+    let contextInfo = `Duration: ${durationStr}\n`;
+    contextInfo += `Type: ${data.recordingType}\n`;
+
+    // Add keystroke analysis if available
+    if (data.keystrokes && data.keystrokes.length > 0) {
+      const patterns = this.analyzeKeystrokes(data.keystrokes);
+      contextInfo += `\nActivity Analysis:\n`;
+      contextInfo += `- Total keystrokes: ${data.keystrokes.length}\n`;
+      contextInfo += `- Common shortcuts: ${patterns.commonShortcuts.slice(0, 3).join(', ')}\n`;
+      contextInfo += `- Activity type: ${patterns.inferredActivity}\n`;
+      contextInfo += `- Activity level: ${patterns.activityDensity}\n`;
+    }
+
+    if (data.clicks && data.clicks.length > 0) {
+      contextInfo += `- Total clicks: ${data.clicks.length}\n`;
+    }
+
+    // Add transcript if available
+    if (data.transcript) {
+      const transcriptPreview = data.transcript.length > 500 
+        ? data.transcript.substring(0, 500) + '...' 
+        : data.transcript;
+      contextInfo += `\nTranscript:\n"${transcriptPreview}"\n`;
+    }
+
     const messages: ChatMessage[] = [
       {
         role: 'system',
-        content: 'You are a helpful assistant that generates concise video descriptions.',
+        content: `You are an expert at creating concise, professional titles for technical demo videos. 
+Your titles should be:
+- Under 60 characters
+- Descriptive and specific
+- Professional but clear
+- Focused on what the video demonstrates
+
+Examples of good titles:
+- "VS Code Setup - Python Development Environment"
+- "Stripe Payment Integration Tutorial"
+- "Figma Component Design - Button Variants"
+- "API Testing with Postman - Authentication Flow"
+- "Database Migration - Adding User Roles"`,
       },
       {
         role: 'user',
-        content: `Generate a brief, engaging description for a video titled "${videoTitle}" that is ${duration} seconds long.`,
+        content: `Generate ONE professional title for this technical demo video:
+
+${contextInfo}
+
+Current name: "${data.currentName || 'Untitled'}"
+
+Return ONLY the title, nothing else. No quotes, no explanations.`,
+      },
+    ];
+
+    const response = await this.chat(messages);
+    return response.content.trim().replace(/^["']|["']$/g, ''); // Remove quotes if present
+  }
+
+  /**
+   * Generate a video description (can be used for exports/sharing)
+   */
+  async generateVideoDescription(videoTitle: string, duration: number, transcript?: string): Promise<string> {
+    const messages: ChatMessage[] = [
+      {
+        role: 'system',
+        content: 'You are a helpful assistant that generates concise, professional video descriptions for technical demos.',
+      },
+      {
+        role: 'user',
+        content: `Generate a brief description (2-3 sentences) for a video titled "${videoTitle}" that is ${Math.floor(duration / 60)} minutes ${Math.floor(duration % 60)} seconds long.${transcript ? `\n\nTranscript excerpt: "${transcript.substring(0, 300)}..."` : ''}`,
       },
     ];
 
@@ -221,11 +355,11 @@ Provide suggestions as a JSON array of strings.`,
  * Factory function to create and initialize an AI service
  */
 export async function createAIService(provider: AIProvider, model?: string): Promise<AIService | null> {
+  console.log(`[AI] Attempting to initialize ${provider}...`);
   const service = new AIService({ provider, model });
   const initialized = await service.initialize();
   
   if (!initialized) {
-    console.error(`Failed to initialize AI service for ${provider}`);
     return null;
   }
 

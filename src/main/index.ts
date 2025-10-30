@@ -476,6 +476,109 @@ ipcMain.handle('api-key:list-providers', async () => {
   }
 });
 
+// File System IPC Handlers
+ipcMain.handle('fs:readFile', async (_event, filePath: string) => {
+  try {
+    const content = await readFile(filePath, 'utf-8');
+    return { success: true, content };
+  } catch (error) {
+    console.error('[IPC] Failed to read file:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to read file'
+    };
+  }
+});
+
+// Transcription IPC Handlers
+ipcMain.handle('transcription:transcribe', async (_event, _mediaItemId: string, videoPath: string, metadataPath?: string) => {
+  try {
+    console.log('[IPC] Transcription requested for:', videoPath);
+    
+    // Debug: Check if OpenAI key exists
+    const hasKey = await SecureStorageService.hasAPIKey('openai');
+    console.log('[IPC] OpenAI API key exists:', hasKey);
+    
+    if (!hasKey) {
+      return {
+        success: false,
+        error: 'OpenAI API key not found. Please add it in Settings.'
+      };
+    }
+    
+    // Get the API key directly
+    const apiKey = await SecureStorageService.getAPIKey('openai');
+    console.log('[IPC] Retrieved API key:', apiKey ? 'Yes (length: ' + apiKey.length + ')' : 'No');
+    
+    if (!apiKey) {
+      return {
+        success: false,
+        error: 'Failed to retrieve OpenAI API key from secure storage.'
+      };
+    }
+
+    // Import the transcription service
+    const { TranscriptionService } = await import('./services/transcriptionService');
+    
+    // Create service with the API key directly
+    const service = new TranscriptionService(apiKey);
+    
+    console.log('[IPC] Transcription service created successfully');
+
+    // Transcribe the video
+    const transcript = await service.transcribeVideo(videoPath);
+
+    // Save transcript to metadata file
+    if (metadataPath) {
+      if (existsSync(metadataPath)) {
+        // Update existing metadata file
+        await service.saveTranscript(metadataPath, transcript);
+      } else {
+        // Create new metadata file for imported videos
+        const newMetadata = {
+          duration: transcript.duration || 0,
+          clicks: [],
+          keystrokes: [],
+          transcript: transcript
+        };
+        await writeFile(metadataPath, JSON.stringify(newMetadata, null, 2));
+        console.log('[IPC] Created new metadata file with transcript');
+      }
+    } else {
+      // No metadata path provided (imported video without one)
+      // Create metadata file next to the video
+      const videoDir = videoPath.substring(0, videoPath.lastIndexOf('/'));
+      const videoName = videoPath.substring(videoPath.lastIndexOf('/') + 1, videoPath.lastIndexOf('.'));
+      const newMetadataPath = join(videoDir, `${videoName}.metadata.json`);
+      
+      const newMetadata = {
+        duration: transcript.duration || 0,
+        clicks: [],
+        keystrokes: [],
+        transcript: transcript
+      };
+      await writeFile(newMetadataPath, JSON.stringify(newMetadata, null, 2));
+      console.log('[IPC] Created metadata file at:', newMetadataPath);
+    }
+
+    console.log('[IPC] Transcription complete:', {
+      textLength: transcript.text.length,
+      language: transcript.language
+    });
+
+    return {
+      success: true,
+      transcript
+    };
+  } catch (error) {
+    console.error('[IPC] Transcription failed:', error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Transcription failed'
+    };
+  }
+});
+
 // Export IPC Handlers
 ipcMain.handle('export:choose-location', async (_event, fileName: string, format: string) => {
   try {

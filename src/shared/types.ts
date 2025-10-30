@@ -110,4 +110,29 @@ export interface RecordingMetadata {
     time: number;
     keys: string[];
   }>;
+  transcript?: TranscriptData;  // Optional transcript from Whisper
+}
+
+// Transcript Data from Whisper API
+export interface TranscriptData {
+  text: string;  // Full transcript text
+  language?: string;  // Detected language
+  duration?: number;  // Audio duration
+  segments?: Array<{
+    start: number;
+    end: number;
+    text: string;
+  }>;
+}
+
+// Keystroke Pattern Analysis
+export interface KeystrokePatterns {
+  totalKeystrokes: number;
+  totalClicks: number;
+  commonShortcuts: string[];
+  copyPasteCount: number;
+  commandPaletteCount: number;
+  navigationKeyCount: number;
+  activityDensity: 'low' | 'medium' | 'high';
+  inferredActivity: string;
 }
