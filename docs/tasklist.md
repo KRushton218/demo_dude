@@ -54,54 +54,55 @@ Based on PRD v1.0 | Target: Wed, Oct 29, 2025, 10:59 PM CT
 - [x] Create normalized data model (media library separate from timeline)
 
 ### UI Layout
-- [x] Build top toolbar with Import/Record/Export buttons
+- [ ] Build top toolbar with Import/Record/Export buttons (only import works)
 - [x] Build preview panel with video element
 - [x] Create timeline panel container
-- [x] Build collapsible media library panel
+- [ ] Build collapsible media library panel (not collapsible)
 - [x] Implement responsive layout with proper sizing
 
 ---
 
-## Phase 3: Recording Functionality
+## Phase 3: Recording Functionality (Webcam Complete ✅)
 
 ### Recording Window
-- [ ] Create separate recording window (modal/overlay)
-- [ ] Build capture mode selector (Screen/Webcam/Both)
+- [x] Create separate recording window (modal/overlay)
+- [ ] Build capture mode selector (Screen/Webcam/Both) - only webcam for now
 - [ ] Implement screen selection options (Full/Window)
-- [ ] Add resolution dropdown (720p/1080p)
-- [ ] Create audio source selectors (Mic/System Audio)
+- [ ] Add resolution dropdown (720p/1080p) - currently captures at max available
+- [x] Create audio source selectors (Mic/System Audio) - mic only
 - [ ] Add recording options checkboxes (Countdown, Capture clicks/keys)
-- [ ] Style recording window UI
+- [x] Style recording window UI
 
 ### Screen Capture Implementation
 - [ ] Integrate Electron `desktopCapturer` API
 - [ ] Implement screen-only recording
-- [ ] Implement webcam-only recording
+- [x] **Implement webcam-only recording** ✅
 - [ ] Implement screen + webcam (PIP) recording
-- [ ] Add microphone audio capture
+- [x] **Add microphone audio capture** ✅
 - [ ] Add system audio capture (optional)
 - [ ] Handle multiple monitor scenarios
 
 ### Recording Controls
-- [ ] Implement 3-2-1 countdown timer
-- [ ] Create floating recording controls bar
-- [ ] Add Start/Pause/Resume functionality
-- [ ] Add Stop and auto-save functionality
-- [ ] Implement recording indicator (red dot + elapsed time)
+- [ ] Implement 3-2-1 countdown timer (prepared but not enabled)
+- [x] **Create recording controls UI** ✅
+- [ ] Add Start/Pause/Resume functionality - Start/Stop only
+- [x] **Add Stop and auto-save functionality** ✅
+- [x] **Implement recording indicator (red dot + elapsed time)** ✅
 - [ ] Add keyboard hotkeys (Space to pause, Esc to stop)
 
 ### Metadata Capture
-- [ ] Track mouse clicks during recording (position, timestamp, button)
-- [ ] Track keyboard input during recording (keys, modifiers, timestamp)
-- [ ] Save metadata to `.metadata.json` file alongside recording
-- [ ] Sync metadata timestamps with video timeline
+- [x] **Metadata structure created** ✅
+- [ ] Track mouse clicks during recording (structure ready, not capturing for webcam)
+- [ ] Track keyboard input during recording (structure ready, not capturing for webcam)
+- [x] **Save metadata to `.metadata.json` file alongside recording** ✅
+- [x] **Sync metadata timestamps with video timeline** ✅
 
 ### Recording Output
-- [ ] Save recordings to temporary directory
-- [ ] Generate sequential "Take N" naming
+- [x] **Save recordings to ~/DemoDude/Recordings/ directory** ✅
+- [x] **Generate sequential "Take N" naming** ✅
 - [ ] Create thumbnail from first frame or midpoint
-- [ ] Add completed recording to Media Library automatically
-- [ ] Return focus to main editor window after recording
+- [x] **Add completed recording to Media Library automatically** ✅
+- [x] **Return focus to main editor window after recording** ✅
 
 ---
 
@@ -309,17 +310,17 @@ Based on PRD v1.0 | Target: Wed, Oct 29, 2025, 10:59 PM CT
 
 ## MVP Success Checklist
 
-- [ ] Record screen + webcam simultaneously
-- [ ] Recordings auto-appear in Media Library
-- [ ] Drag clips to timeline
+- [ ] Record screen + webcam simultaneously (webcam only ✅, screen pending)
+- [x] **Recordings auto-appear in Media Library** ✅
+- [x] **Drag clips to timeline** ✅
 - [ ] Trim clips by dragging edges
 - [ ] Split clips at playhead
-- [ ] Delete clips from timeline
-- [ ] Preview shows accurate timeline state
+- [x] **Delete clips from timeline** ✅
+- [x] **Preview shows accurate timeline state** ✅
 - [ ] Export timeline to MP4
 - [ ] Click highlighting in exported video
 - [ ] Keyboard shortcuts display in exported video
-- [ ] Import external video files
+- [x] **Import external video files** ✅
 - [ ] Project auto-saves
 - [ ] Save As creates permanent project
 - [ ] Open existing projects

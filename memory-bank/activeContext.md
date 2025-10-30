@@ -1,14 +1,15 @@
 # Active Context: Demo Dude
 
-**Last Updated:** October 29, 2025 (evening)  
-**Current Phase:** Phase 4/5 – Advanced Timeline Editing  
+**Last Updated:** October 30, 2025 (early morning)  
+**Current Phase:** Phase 3 Recording + Phase 4/5 Timeline Editing  
 **Target Deadline:** Wednesday, October 29, 2025 at 10:59 PM CT
 
 ## Current Status
 
-Phase 1 ✅, Phase 2 ✅, Phase 3 ✅, Phase 4/5 🟡 in progress. We now have:
+Phase 1 ✅, Phase 2 ✅, Phase 3 🟡 (webcam done), Phase 4/5 🟡 in progress. We now have:
 - ✅ Electron + React app running with hot reload
 - ✅ Import workflow with metadata extraction and media library
+- ✅ **Webcam recording with audio** (full resolution, sequential "Take N" naming)
 - ✅ **Multi-track timeline (2 tracks by default, can add/remove)**
 - ✅ Timeline track with clip add/remove/reorder
 - ✅ Magnetic timeline (no gaps) + dynamic zoom limits (prevents over-zoom)
@@ -21,7 +22,12 @@ Phase 1 ✅, Phase 2 ✅, Phase 3 ✅, Phase 4/5 🟡 in progress. We now have:
 
 ## Immediate Next Steps
 
-### Phase 5 polish
+### Phase 3: Recording (Partial)
+1. **Screen recording** – Add screen capture using desktopCapturer API
+2. **Screen + Webcam (PiP)** – Combine both streams for demo videos
+3. **Metadata capture** – Track clicks/keystrokes during screen recording
+
+### Phase 5: Timeline Polish
 1. **Clip Trimming** – resize handles to adjust in/out points
 2. **Clip Splitting** – split selected clip at playhead position
 3. **(Optional)** Time ruler + tick marks for easier navigation
@@ -29,6 +35,7 @@ Phase 1 ✅, Phase 2 ✅, Phase 3 ✅, Phase 4/5 🟡 in progress. We now have:
 ### Nice-to-haves
 - Generate clip thumbnails for quicker identification
 - Keyboard shortcuts for transport controls
+- Pause/Resume recording functionality
 
 ## Current Focus
 
@@ -45,9 +52,22 @@ Phase 1 ✅, Phase 2 ✅, Phase 3 ✅, Phase 4/5 🟡 in progress. We now have:
 - Can split clips at playhead and maintain magnetic layout (⏳)
 - Playback & scrubbing remain smooth across multiple clips (✅)
 
-## Latest Changes (Oct 29 evening)
+## Latest Changes (Oct 30 early morning)
 
-### 🎬 Multi-Track Composition System (NEW - Phase 1 Complete)
+### 📹 Webcam Recording Feature (NEW - Just Completed)
+- **✅ Full webcam recording**: Records at 1920x1080 (16:9 aspect ratio) with audio
+- **✅ Device selection**: Dropdown selectors for camera and microphone
+- **✅ Live preview**: Shows webcam feed before and during recording
+- **✅ Recording controls**: Start/Stop buttons with real-time timer
+- **✅ Sequential naming**: Auto-generates "Take 1", "Take 2", etc.
+- **✅ Auto-save**: Saves to `~/DemoDude/Recordings/` directory
+- **✅ Metadata structure**: Prepared for future click/keystroke effects
+- **✅ Media Library integration**: Recordings automatically appear in library
+- **✅ Duration tracking**: Uses timer-based duration with FFmpeg fallback
+- **✅ Comprehensive logging**: Debug logs for all recording operations
+- **🎥 Format**: WebM with VP9 codec (5 Mbps bitrate for high quality)
+
+### 🎬 Multi-Track Composition System (Phase 1 Complete)
 - **✅ Composition modes**: Side-by-side, PiP (Track 1 BG), PiP (Track 2 BG), Single-track
 - **✅ Composition controls UI**: Mode selector, PiP position grid (4 corners), Size slider (10-50%)
 - **✅ Dual-video preview**: CSS-based rendering with synchronized playback across both tracks
