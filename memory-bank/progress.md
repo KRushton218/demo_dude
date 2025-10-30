@@ -12,6 +12,7 @@
 - ✅ Detailed task list created (docs/tasklist.md)
 - ✅ Memory bank structure initialized
 - ✅ Code philosophy documented (.cursor/rules/code-philosophy.mdc)
+- ✅ API key security documentation added to systemPatterns.md and techContext.md
 
 ### Phase 1: Project Setup & Infrastructure
 - ✅ Electron + React project initialized
@@ -72,9 +73,25 @@
 - [x] Magnetic timeline behavior (clips snap together, no gaps)
 - [x] Timeline zoom controls (10-200px per second)
 - [x] Rename/alias media items with custom display names
+- [x] **Multi-track support (2 tracks by default, add/remove tracks)**
+- [x] **Drag-and-drop clips between tracks**
+- [x] **Track-specific clip adding (Click for Track 1, Shift+Click for Track 2)**
+- [x] **Multi-track preview with priority system**
 - [ ] Implement clip trimming with resize handles
 - [x] Add playhead and scrubbing
 - [ ] Implement clip splitting at playhead
+
+### Phase 11: Security & API Integration ✅ COMPLETE
+- [x] Install electron-store for persistent configuration
+- [x] Install @anthropic-ai/sdk and openai SDKs
+- [x] Create secure storage service using Electron safeStorage API
+- [x] Implement IPC handlers for API key management
+- [x] Expose API key methods in preload script
+- [x] Create Settings UI component with modal interface
+- [x] Add API key input/reveal/delete functionality
+- [x] Implement platform-specific encryption (Keychain on macOS)
+- [x] Create AI service client for future features
+- [x] Add security documentation to memory bank
 
 ### Phase 2b: Core UI Layout (Not Started)
 - [ ] Create main application window
@@ -255,19 +272,46 @@
 
 ## Recent Changes 📝
 
+**October 29, 2025 - Phase 11 Security & API Integration Complete:**
+- ✅ Implemented secure API key storage using Electron safeStorage API
+- ✅ Created Settings modal UI for managing API keys (Anthropic, OpenAI)
+- ✅ Added encryption-based storage (uses OS Keychain on macOS)
+- ✅ Implemented IPC handlers for secure key operations
+- ✅ Created AI service client with example methods
+- ✅ Keys encrypted at rest, never stored in plain text
+- ✅ Added comprehensive security documentation
+
 **October 29, 2025 - Phase 4 Advanced Timeline Editing (In Progress):**
+- ✅ **🎬 COMPOSITION SYSTEM COMPLETE (Phase 1)**: Full multi-track composition with user controls
+  - ✅ Composition modes: Side-by-side, PiP (Track 1 BG), PiP (Track 2 BG), Single-track
+  - ✅ CompositionControls UI: Mode selector, position grid, size slider
+  - ✅ Dual-video CSS preview: Synchronized playback across both tracks
+  - ✅ Type system: CompositionMode, CompositionSettings added to types.ts
+  - ✅ State management: UPDATE_COMPOSITION action in ProjectContext
+  - ✅ Comprehensive CSS: All composition modes + control UI fully styled
+  - ✅ Documentation: Architecture decisions documented in systemPatterns.md
+- ✅ **Multi-track foundation**: Timeline supports multiple tracks (2 by default)
+- ✅ **Track management**: Add/remove tracks with UI controls (minimum 1 track enforced)
+- ✅ **Drag-and-drop between tracks**: Clips can be moved between tracks with magnetic snapping
+- ✅ **Track-specific clip adding**: Click to add to Track 1, Shift+Click to add to Track 2
+- ✅ **Visual track labels**: Each track has a label and remove button (when >1 track exists)
 - ✅ Implemented drag-and-drop clip reordering on timeline
 - ✅ Clips now use magnetic timeline behavior (snap together, no gaps)
 - ✅ Fixed positioning bug (clips land where left edge is, not where grabbed)
-- ✅ Added zoom controls (+/- buttons, range 10-200px per second)
+- ✅ Added zoom controls (+/- buttons) with dynamic limits
+- ✅ Dynamic zoom minimum prevents over-zooming (fits timeline to viewport)
+- ✅ Playhead-centered zooming (playhead stays in view when zooming)
 - ✅ Implemented rename/alias feature for media items
 - ✅ Added displayName field to MediaItem type
 - ✅ Edit button (✏️) appears on hover in media library
 - ✅ Inline editing with Enter to save, Escape to cancel
 - ✅ Custom names show on timeline clips and in selection info
 - ✅ Original filename preserved, shown in tooltip
-- ✅ Added dedicated playhead scrub lane with draggable inverted-triangle handle above clips
-- ✅ Preview playback + custom slider now stitch clips sequentially (timeline = source of truth)
+- ✅ Simplified scrub lane - click/drag anywhere to navigate (removed preview slider)
+- ✅ Preview playback stitches clips sequentially (timeline = source of truth)
+- ✅ MOV file support: auto-optimization with faststart flag on import
+- ✅ Fixed MOV playback bug: URL encoding comparison in VideoPreview
+- ✅ Playback controls simplified: play/pause button + timecode only
 
 **October 29, 2025 - Phase 3 Timeline & Playback Complete:**
 - ✅ Implemented click-to-add: videos in Media Library add to timeline

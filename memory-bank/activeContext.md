@@ -1,6 +1,6 @@
 # Active Context: Demo Dude
 
-**Last Updated:** October 29, 2025 (afternoon)  
+**Last Updated:** October 29, 2025 (evening)  
 **Current Phase:** Phase 4/5 – Advanced Timeline Editing  
 **Target Deadline:** Wednesday, October 29, 2025 at 10:59 PM CT
 
@@ -9,12 +9,15 @@
 Phase 1 ✅, Phase 2 ✅, Phase 3 ✅, Phase 4/5 🟡 in progress. We now have:
 - ✅ Electron + React app running with hot reload
 - ✅ Import workflow with metadata extraction and media library
+- ✅ **Multi-track timeline (2 tracks by default, can add/remove)**
 - ✅ Timeline track with clip add/remove/reorder
-- ✅ Magnetic timeline (no gaps) + zoom controls (10–200 px/sec)
+- ✅ Magnetic timeline (no gaps) + dynamic zoom limits (prevents over-zoom)
 - ✅ Media item renaming propagated to clips
-- ✅ Timeline playhead with scrubbing lane and draggable handle
+- ✅ Simplified scrub lane - click/drag anywhere to navigate timeline
 - ✅ Preview playback driven by the full timeline (continuous across clips)
-- ✅ Custom playback slider + timecode tied to total composition length
+- ✅ **Multi-track preview with priority system (track 2 overlays track 1)**
+- ✅ Playback controls simplified (play/pause + timecode only)
+- ✅ MOV file support fixed (auto-optimization + URL encoding fix)
 
 ## Immediate Next Steps
 
@@ -42,11 +45,33 @@ Phase 1 ✅, Phase 2 ✅, Phase 3 ✅, Phase 4/5 🟡 in progress. We now have:
 - Can split clips at playhead and maintain magnetic layout (⏳)
 - Playback & scrubbing remain smooth across multiple clips (✅)
 
-## Latest Changes
-- Implemented shared playback state so preview, slider, and playhead stay aligned
-- Preview video now stitches clips sequentially instead of showing a single source
-- Added top-lane playhead hitbox to avoid conflicts with clip drag/reorder
-- Updated UI styling for slider, playhead (inverted triangle), and scrub lane
+## Latest Changes (Oct 29 evening)
+
+### 🎬 Multi-Track Composition System (NEW - Phase 1 Complete)
+- **✅ Composition modes**: Side-by-side, PiP (Track 1 BG), PiP (Track 2 BG), Single-track
+- **✅ Composition controls UI**: Mode selector, PiP position grid (4 corners), Size slider (10-50%)
+- **✅ Dual-video preview**: CSS-based rendering with synchronized playback across both tracks
+- **✅ User-controlled composition**: Explicit settings replace automatic priority system
+- **📐 Architecture**: CSS preview (fast, simple) + FFmpeg export (pixel-perfect)
+- **🔮 Future**: Canvas migration planned when blur tool is added (~8-12hrs effort)
+
+### 🔐 Secure API Key Storage
+- Uses Electron safeStorage API (Keychain on macOS, Credential Manager on Windows)
+- Settings modal for managing Anthropic and OpenAI API keys
+- Keys encrypted at rest, never stored in plain text
+
+### Earlier Multi-Track Foundation
+- **Multi-track support added**: Timeline now supports multiple tracks (2 by default)
+- **Track management**: Add/remove tracks with UI controls (minimum 1 track enforced)
+- **Drag-and-drop between tracks**: Clips can be moved between tracks with magnetic snapping
+- **Track-specific clip adding**: Click to add to Track 1, Shift+Click to add to Track 2
+- **Visual track labels**: Each track has a label and remove button (when >1 track exists)
+
+### Other Improvements
+- **MOV file playback fixed**: Auto-optimizes MOV files with faststart flag on import
+- **Scrub lane redesigned**: Single clickable scrub lane above clips
+- **Dynamic zoom limits**: Prevents over-zooming, maintains playhead-centered zooming
+- **Playback controls simplified**: Play/pause button + timecode only
 
 ## Risks & Mitigations
 - **Complex seek logic** – Covered with defensive clamps + pending seek retries (monitor edge cases)
@@ -56,7 +81,10 @@ Phase 1 ✅, Phase 2 ✅, Phase 3 ✅, Phase 4/5 🟡 in progress. We now have:
 ## Open Questions
 1. Should trimming update `clip.duration` or derive from `trimIn/trimOut` to avoid drift?
 2. Do we introduce a dedicated transport panel (play/pause, step, loop) before recording work?
-3. How will multi-track preview/compositing layer on top of the current single-track implementation?
+3. ~~How will multi-track preview/compositing layer on top of the current single-track implementation?~~ ✅ **Resolved**: Implemented user-controlled composition with CSS-based dual-video preview.
+4. Should we add visual indicators for which track a clip belongs to (color coding)?
+5. How should we handle audio mixing when multiple tracks have audio? (Currently browser handles mixing automatically)
+6. Do we need a visual indicator in preview showing which composition mode is active?
 
 ## References
 - `docs/prd.md` – end-to-end product requirements

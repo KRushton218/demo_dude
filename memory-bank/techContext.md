@@ -72,16 +72,19 @@ demo-dude/
 ```json
 {
   "dependencies": {
-    "react": "^18.x",
-    "react-dom": "^18.x",
-    "electron": "^27.x",
+    "react": "^19.x",
+    "react-dom": "^19.x",
+    "electron": "^31.x",
     "fluent-ffmpeg": "^2.1.x",
-    "ffmpeg-static": "^5.x"  // Bundle FFmpeg with app
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "electron-store": "^8.x",      // Persistent config storage
+    "@anthropic-ai/sdk": "^0.x",   // Anthropic Claude SDK
+    "openai": "^4.x"                // OpenAI SDK
   },
   "devDependencies": {
-    "electron-builder": "^24.x",  // For packaging
-    "webpack": "^5.x",             // Build tooling
-    "typescript": "^5.x"           // Optional but recommended
+    "vite": "^7.x",                 // Build tooling
+    "typescript": "^5.x",
+    "vite-plugin-electron": "^0.29.0"
   }
 }
 ```
@@ -170,6 +173,18 @@ Stored alongside each recording, captures click and keyboard data for effects.
         take-1.webm
         take-1.metadata.json
         take-1-thumb.jpg
+  OptimizedMedia/
+    [filename]_optimized.mp4  # Auto-optimized MOV files
+```
+
+### Secure Storage Location
+```
+Platform-specific secure storage:
+- macOS: ~/Library/Application Support/demo-dude-config.json (encrypted)
+- Windows: %APPDATA%/demo-dude-config.json (encrypted)
+- Linux: ~/.config/demo-dude-config.json (encrypted)
+
+Note: API keys are encrypted using OS keychain before storage
 ```
 
 ### User Projects
