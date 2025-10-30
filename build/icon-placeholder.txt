@@ -1,0 +1,30 @@
+# App Icon Placeholder
+
+For the packaged app to build properly, you need icon files:
+
+## Required Icons:
+
+### macOS:
+- `build/icon.icns` - macOS icon file (512x512 or larger)
+
+### Windows:
+- `build/icon.ico` - Windows icon file (256x256 or larger)
+
+### Linux:
+- `build/icon.png` - PNG icon (512x512 or larger)
+
+## Quick Solution:
+
+You can create a simple icon or use a placeholder. For now, the build will work without icons but will show a default Electron icon.
+
+To create proper icons:
+1. Create a 1024x1024 PNG image
+2. Use an online converter or tools like:
+   - https://cloudconvert.com/png-to-icns (for .icns)
+   - https://cloudconvert.com/png-to-ico (for .ico)
+3. Place them in the `build/` directory
+
+## Temporary Solution:
+
+The build configuration is set to look for icons, but electron-builder will continue without them (with warnings).
+

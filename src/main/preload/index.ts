@@ -46,6 +46,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   
   // Recording
   recording: {
+    getSources: () => ipcRenderer.invoke('recording:get-sources'),
     saveRecording: (data: any) => ipcRenderer.invoke('recording:save', data),
   },
   
@@ -80,6 +81,12 @@ declare global {
         cancel: () => Promise<{ success: boolean }>;
       };
       recording: {
+        getSources: () => Promise<Array<{
+          id: string;
+          name: string;
+          thumbnail: string;
+          type: 'screen' | 'window';
+        }>>;
         saveRecording: (data: any) => Promise<{
           success: boolean;
           mediaItem?: any;

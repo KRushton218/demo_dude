@@ -1,15 +1,18 @@
 # Active Context: Demo Dude
 
-**Last Updated:** October 30, 2025 (early morning)  
-**Current Phase:** Phase 3 Recording + Phase 4/5 Timeline Editing  
+**Last Updated:** October 30, 2025 (afternoon)  
+**Current Phase:** Phase 3 Recording ✅ COMPLETE + Phase 4/5 Timeline Editing  
 **Target Deadline:** Wednesday, October 29, 2025 at 10:59 PM CT
 
 ## Current Status
 
-Phase 1 ✅, Phase 2 ✅, Phase 3 🟡 (webcam done), Phase 4/5 🟡 in progress. We now have:
+Phase 1 ✅, Phase 2 ✅, Phase 3 ✅ **COMPLETE**, Phase 4/5 🟡 in progress. We now have:
 - ✅ Electron + React app running with hot reload
 - ✅ Import workflow with metadata extraction and media library
 - ✅ **Webcam recording with audio** (full resolution, sequential "Take N" naming)
+- ✅ **Screen recording with desktopCapturer** (full screen or window selection)
+- ✅ **Screen + Webcam (PiP) recording** (composited in real-time with Canvas)
+- ✅ **Metadata capture during recording** (clicks and keystrokes tracked)
 - ✅ **Multi-track timeline (2 tracks by default, can add/remove)**
 - ✅ Timeline track with clip add/remove/reorder
 - ✅ Magnetic timeline (no gaps) + dynamic zoom limits (prevents over-zoom)
@@ -21,11 +24,6 @@ Phase 1 ✅, Phase 2 ✅, Phase 3 🟡 (webcam done), Phase 4/5 🟡 in progress
 - ✅ MOV file support fixed (auto-optimization + URL encoding fix)
 
 ## Immediate Next Steps
-
-### Phase 3: Recording (Partial)
-1. **Screen recording** – Add screen capture using desktopCapturer API
-2. **Screen + Webcam (PiP)** – Combine both streams for demo videos
-3. **Metadata capture** – Track clicks/keystrokes during screen recording
 
 ### Phase 5: Timeline Polish
 1. **Clip Trimming** – resize handles to adjust in/out points
@@ -52,9 +50,25 @@ Phase 1 ✅, Phase 2 ✅, Phase 3 🟡 (webcam done), Phase 4/5 🟡 in progress
 - Can split clips at playhead and maintain magnetic layout (⏳)
 - Playback & scrubbing remain smooth across multiple clips (✅)
 
-## Latest Changes (Oct 30 early morning)
+## Latest Changes (Oct 30 afternoon)
 
-### 📹 Webcam Recording Feature (NEW - Just Completed)
+### 🖥️ Screen Recording Feature (NEW - Just Completed)
+- **✅ Full screen recording**: Captures entire screen or individual windows using Electron desktopCapturer API
+- **✅ Source selection UI**: Visual grid showing thumbnails of all available screens and windows
+- **✅ Screen + Webcam (PiP)**: Real-time compositing using Canvas API (webcam overlay at 25% size)
+- **✅ Metadata capture**: Tracks mouse clicks (x, y, button, time) and keystrokes (keys, time) during recording
+- **✅ Recording modes**: Toggle between "Screen Only" and "Screen + Webcam (PiP)"
+- **✅ Device selection**: Dropdown selectors for microphone and camera (when in PiP mode)
+- **✅ Live preview**: Shows screen capture before and during recording
+- **✅ Recording controls**: Start/Stop buttons with real-time timer and metadata stats
+- **✅ Sequential naming**: Auto-generates "Take 1", "Take 2", etc. (same as webcam)
+- **✅ Auto-save**: Saves to `~/DemoDude/Recordings/` directory with metadata.json
+- **✅ Media Library integration**: Recordings automatically appear in library
+- **✅ Dropdown menu**: Record button now has dropdown for Screen vs Webcam recording
+- **🎥 Format**: WebM with VP9 codec (5 Mbps bitrate for high quality)
+- **📊 Metadata tracking**: Real-time display of captured clicks and keystrokes during recording
+
+### 📹 Webcam Recording Feature (Previously Completed)
 - **✅ Full webcam recording**: Records at 1920x1080 (16:9 aspect ratio) with audio
 - **✅ Device selection**: Dropdown selectors for camera and microphone
 - **✅ Live preview**: Shows webcam feed before and during recording

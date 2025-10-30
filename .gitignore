@@ -1,6 +1,6 @@
 /node_modules
 /dist
-/build
+/dist-electron
 /release
 /out
 /public
@@ -9,7 +9,15 @@
 /vendor
 /www
 /wwwroot
-/wwwroot
+
+# Keep build directory for electron-builder resources (icons, entitlements)
+# But ignore built app bundles
+*.app
+*.dmg
+*.exe
+*.zip
+*.deb
+*.AppImage
 
 .env
 .env.public

@@ -5,8 +5,8 @@ import { AIProvider } from '../../shared/types';
 // Initialize electron-store for persistent config
 // Note: API keys are encrypted before storing
 const store = new Store({
-  projectName: 'demo-dude',
   name: 'demo-dude-config',
+  projectName: 'demo-dude',
   encryptionKey: 'demo-dude-secure-storage', // Additional layer of obfuscation
 });
 

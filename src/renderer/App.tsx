@@ -8,8 +8,11 @@ import { CompositionControls } from './components/CompositionControls';
 import { Settings } from './components/Settings';
 import { ExportDialog } from './components/ExportDialog';
 import { WebcamRecorder } from './components/WebcamRecorder';
+import { ScreenRecorder } from './components/ScreenRecorder';
 import { useImportVideo } from './hooks/useImportVideo';
 import { useProject } from './store/ProjectContext';
+
+type RecorderType = 'none' | 'webcam' | 'screen';
 
 function AppContent() {
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null);
@@ -18,7 +21,8 @@ function AppContent() {
   const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [exportDialogOpen, setExportDialogOpen] = useState<boolean>(false);
-  const [recorderOpen, setRecorderOpen] = useState<boolean>(false);
+  const [recorderType, setRecorderType] = useState<RecorderType>('none');
+  const [showRecordMenu, setShowRecordMenu] = useState<boolean>(false);
   const { state } = useProject();
   const { importVideo } = useImportVideo();
 
@@ -64,7 +68,36 @@ function AppContent() {
           <h1 className="app-title">Demo Dude</h1>
         </div>
         <div className="toolbar-section toolbar-actions">
-          <button className="toolbar-btn record-btn" onClick={() => setRecorderOpen(true)}>⏺ Record</button>
+          <div className="record-dropdown">
+            <button 
+              className="toolbar-btn record-btn" 
+              onClick={() => setShowRecordMenu(!showRecordMenu)}
+            >
+              ⏺ Record ▼
+            </button>
+            {showRecordMenu && (
+              <div className="dropdown-menu">
+                <button 
+                  className="dropdown-item"
+                  onClick={() => {
+                    setRecorderType('screen');
+                    setShowRecordMenu(false);
+                  }}
+                >
+                  🖥️ Screen Recording
+                </button>
+                <button 
+                  className="dropdown-item"
+                  onClick={() => {
+                    setRecorderType('webcam');
+                    setShowRecordMenu(false);
+                  }}
+                >
+                  📹 Webcam Recording
+                </button>
+              </div>
+            )}
+          </div>
           <button className="toolbar-btn" onClick={importVideo}>Import</button>
           <button className="toolbar-btn" onClick={() => setExportDialogOpen(true)}>Export</button>
           <button className="toolbar-btn settings-btn" onClick={() => setSettingsOpen(true)}>⚙️</button>
@@ -78,7 +111,16 @@ function AppContent() {
       <ExportDialog isOpen={exportDialogOpen} onClose={() => setExportDialogOpen(false)} />
       
       {/* Webcam Recorder */}
-      <WebcamRecorder isOpen={recorderOpen} onClose={() => setRecorderOpen(false)} />
+      <WebcamRecorder 
+        isOpen={recorderType === 'webcam'} 
+        onClose={() => setRecorderType('none')} 
+      />
+      
+      {/* Screen Recorder */}
+      <ScreenRecorder 
+        isOpen={recorderType === 'screen'} 
+        onClose={() => setRecorderType('none')} 
+      />
 
       {/* Main Content Area */}
       <div className="main-content">

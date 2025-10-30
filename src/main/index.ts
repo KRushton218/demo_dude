@@ -134,8 +134,13 @@ app.on('window-all-closed', () => {
   }
 });
 
-// Set FFmpeg path
-ffmpeg.setFfmpegPath(ffmpegPath.path);
+// Set FFmpeg path - different for dev vs production
+const ffmpegBinaryPath = app.isPackaged
+  ? join(process.resourcesPath, 'ffmpeg')
+  : ffmpegPath.path;
+
+console.log('[FFmpeg] Setting FFmpeg path:', ffmpegBinaryPath);
+ffmpeg.setFfmpegPath(ffmpegBinaryPath);
 
 // IPC Handlers
 ipcMain.handle('ping', () => {
@@ -173,6 +178,27 @@ ipcMain.handle('import-video', async () => {
   );
 
   return filesWithMetadata;
+});
+
+// Screen capture source enumeration
+ipcMain.handle('recording:get-sources', async () => {
+  try {
+    const { desktopCapturer } = require('electron');
+    const sources = await desktopCapturer.getSources({
+      types: ['window', 'screen'],
+      thumbnailSize: { width: 150, height: 150 }
+    });
+    
+    return sources.map((source: any) => ({
+      id: source.id,
+      name: source.name,
+      thumbnail: source.thumbnail.toDataURL(),
+      type: source.id.startsWith('screen') ? 'screen' : 'window'
+    }));
+  } catch (error) {
+    console.error('[Recording] Failed to get sources:', error);
+    return [];
+  }
 });
 
 // Recording save handler

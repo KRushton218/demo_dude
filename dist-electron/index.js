@@ -10632,8 +10632,8 @@ class ElectronStore extends Conf {
   }
 }
 const store = new ElectronStore({
-  projectName: "demo-dude",
   name: "demo-dude-config",
+  projectName: "demo-dude",
   encryptionKey: "demo-dude-secure-storage"
   // Additional layer of obfuscation
 });
@@ -10817,7 +10817,9 @@ electron.app.on("window-all-closed", () => {
     electron.app.quit();
   }
 });
-ffmpeg.setFfmpegPath(ffmpegPath.path);
+const ffmpegBinaryPath = electron.app.isPackaged ? path$1.join(process.resourcesPath, "ffmpeg") : ffmpegPath.path;
+console.log("[FFmpeg] Setting FFmpeg path:", ffmpegBinaryPath);
+ffmpeg.setFfmpegPath(ffmpegBinaryPath);
 electron.ipcMain.handle("ping", () => {
   return "pong";
 });
@@ -10844,6 +10846,24 @@ electron.ipcMain.handle("import-video", async () => {
     })
   );
   return filesWithMetadata;
+});
+electron.ipcMain.handle("recording:get-sources", async () => {
+  try {
+    const { desktopCapturer } = require("electron");
+    const sources = await desktopCapturer.getSources({
+      types: ["window", "screen"],
+      thumbnailSize: { width: 150, height: 150 }
+    });
+    return sources.map((source) => ({
+      id: source.id,
+      name: source.name,
+      thumbnail: source.thumbnail.toDataURL(),
+      type: source.id.startsWith("screen") ? "screen" : "window"
+    }));
+  } catch (error) {
+    console.error("[Recording] Failed to get sources:", error);
+    return [];
+  }
 });
 electron.ipcMain.handle("recording:save", async (_event, { videoBlob, metadata: metadata2 }) => {
   try {

@@ -30,6 +30,7 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
   },
   // Recording
   recording: {
+    getSources: () => electron.ipcRenderer.invoke("recording:get-sources"),
     saveRecording: (data) => electron.ipcRenderer.invoke("recording:save", data)
   }
   // File operations (to be implemented)
